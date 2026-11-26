@@ -5,7 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from main import Telegram, TelegramError, deliver, reply
+from main import Telegram, TelegramError, bind_owner, deliver, reply
 from market import FeedError, fetch_price, parse_quote, price_value
 from storage import Store
 
@@ -80,6 +80,15 @@ class StoreTests(unittest.TestCase):
             self.assertEqual(other.get("owner"), "3")
         finally:
             other.close()
+
+    def test_owner_can_be_bound_before_first_start(self):
+        bind_owner(self.store, "1")
+        with self.assertRaises(RuntimeError):
+            bind_owner(self.store, "2")
+        for raw in ["0", "-1", "abc", "9" * 30]:
+            with self.assertRaises(RuntimeError):
+                bind_owner(self.store, raw)
+        self.assertEqual(self.store.get("owner"), "1")
 
     def test_alert_is_one_shot_and_persistent(self):
         rule = self.store.add("BTC", "above", "110", 1, 1000)

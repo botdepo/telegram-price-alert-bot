@@ -68,6 +68,14 @@ def utc(stamp):
 def authorized(store, message):
     return message.get("chat", {}).get("type") == "private" and str(message.get("from", {}).get("id", "")) == store.get("owner", "unclaimed")
 
+def bind_owner(store, raw):
+    if not raw:
+        return
+    if not raw.isascii() or not raw.isdigit() or not 0 < int(raw) <= 2**53 - 1:
+        raise RuntimeError("OWNER_ID должен быть положительным Telegram ID.")
+    if not store.claim(int(raw)):
+        raise RuntimeError("OWNER_ID не совпадает с сохранённым владельцем. Данные не изменены.")
+
 
 def reply(store, message, update_id, now):
     text = message.get("text", "").strip()
@@ -204,6 +212,7 @@ async def main():
     if not token:
         raise RuntimeError("Задайте BOT_TOKEN в переменных окружения.")
     store = Store(Path(os.environ.get("DATA_DIR", "/data")) / "prices.db")
+    bind_owner(store, os.environ.get("OWNER_ID", ""))
     telegram = Telegram(token)
     tasks = [asyncio.create_task(poll(telegram, store)), asyncio.create_task(monitor(telegram, store))]
     try:

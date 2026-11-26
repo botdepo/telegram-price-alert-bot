@@ -6,7 +6,8 @@ under DATA_DIR (default /data). No web server or inbound ports.
 
 Keep all exchange operations public GET to the fixed Bybit Spot ticker endpoint.
 No trading, private API keys, alternative proxies/regions, or arbitrary user URLs.
-Do not log Telegram request URLs or tokens. Owner is first private /start;
+Do not log Telegram request URLs or tokens. Owner is bound by OWNER_ID when set,
+otherwise first private /start;
 every subsequent command must check ownership.
 
 Run `python -m unittest discover -s tests -v`. Tests must not contact Telegram
