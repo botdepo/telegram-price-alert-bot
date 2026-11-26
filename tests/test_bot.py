@@ -82,6 +82,14 @@ class StoreTests(unittest.TestCase):
             other.close()
 
     def test_owner_can_be_bound_before_first_start(self):
+        fresh = Store(Path(self.tmp.name) / "bound.db")
+        try:
+            bind_owner(fresh, "1")
+            self.assertIn("другого владельца", reply(fresh, message("/start", 2), 1, 1000))
+            self.assertIn("Вы владелец", reply(fresh, message("/start", 1), 2, 1000))
+            self.assertEqual(fresh.get("owner"), "1")
+        finally:
+            fresh.close()
         bind_owner(self.store, "1")
         with self.assertRaises(RuntimeError):
             bind_owner(self.store, "2")
